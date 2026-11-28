@@ -45,6 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
+    setIsLoading(true);
     fetch("/api/auth/me", {
       headers: { Authorization: `Bearer ${token}` },
     })

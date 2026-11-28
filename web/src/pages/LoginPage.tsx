@@ -1,7 +1,22 @@
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 
 export default function LoginPage() {
-  const { login, isLoading } = useAuth();
+  const { login, isLoading, user } = useAuth();
+  const location = useLocation();
+
+  const stateFrom = (location.state as { from?: string } | null)?.from;
+  const stored = sessionStorage.getItem("post_login_redirect");
+  const from =
+    stateFrom ||
+    (stored && stored.startsWith("/") && !stored.startsWith("//")
+      ? stored
+      : null) ||
+    "/";
+
+  if (user) {
+    return <Navigate to={from} replace />;
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
