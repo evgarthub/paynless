@@ -47,12 +47,18 @@ export default function CreateBillModal({ onSaved, onCancel }: Props) {
         api
           .getCurrentTariff(util.id)
           .then((tariff) => {
+            const rate =
+              util.type === "FIXED"
+                ? tariff.fixedFee
+                : tariff.ratePerUnit;
             setLines((prevLines) =>
               prevLines.map((line) =>
-                line.utilityId === util.id
+                line.utilityId === util.id &&
+                line.selectedTariffId === "custom" &&
+                line.appliedRate === "0"
                   ? {
                       ...line,
-                      appliedRate: tariff.ratePerUnit.toString(),
+                      appliedRate: rate.toString(),
                       selectedTariffId: tariff.id,
                     }
                   : line,
@@ -228,8 +234,8 @@ export default function CreateBillModal({ onSaved, onCancel }: Props) {
                 ? Math.round(
                     (parseFloat(l.currentReading) -
                       parseFloat(l.previousReading)) *
-                      10,
-                  ) / 10
+                      1000,
+                  ) / 1000
                 : null,
             appliedRate: parseFloat(l.appliedRate),
             totalCost: 0,

@@ -31,7 +31,7 @@ export default function ConsumptionLine({
       (
         parseFloat(line.currentReading || "0") -
         parseFloat(line.previousReading || "0")
-      ).toFixed(1),
+      ).toFixed(3),
     [line.currentReading, line.previousReading],
   );
 
@@ -169,7 +169,7 @@ export default function ConsumptionLine({
           <div className="flex gap-1">
             <input
               type="number"
-              step="0.1"
+              step="0.001"
               value={line.previousReading}
               onChange={handlePreviousReadingChange}
               className="w-full border border-gray-300 dark:border-gray-600 rounded px-3 py-1.5 text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
@@ -195,7 +195,7 @@ export default function ConsumptionLine({
           </label>
           <input
             type="number"
-            step="0.1"
+            step="0.001"
             value={line.currentReading}
             onChange={handleCurrentReadingChange}
             disabled={line.inputType === "HA"}

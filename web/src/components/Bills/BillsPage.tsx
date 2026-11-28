@@ -160,9 +160,9 @@ export default function BillsPage() {
                                     {item.isEstimated && ` ${t("bills.estimated")}`}
                                   </span>
                                 </td>
-                                <td className="py-2 text-gray-900 dark:text-gray-100">{item.previousReading != null ? item.previousReading.toFixed(1) : t("common.noData")}</td>
-                                <td className="py-2 text-gray-900 dark:text-gray-100">{item.currentReading != null ? item.currentReading.toFixed(1) : t("common.noData")}</td>
-                                <td className="py-2 text-gray-900 dark:text-gray-100">{item.consumption != null ? item.consumption.toFixed(1) : t("common.noData")}</td>
+                                <td className="py-2 text-gray-900 dark:text-gray-100">{item.previousReading != null ? item.previousReading.toFixed(3) : t("common.noData")}</td>
+                                <td className="py-2 text-gray-900 dark:text-gray-100">{item.currentReading != null ? item.currentReading.toFixed(3) : t("common.noData")}</td>
+                                <td className="py-2 text-gray-900 dark:text-gray-100">{item.consumption != null ? item.consumption.toFixed(3) : t("common.noData")}</td>
                                 <td className="py-2 text-gray-900 dark:text-gray-100">{item.appliedRate.toFixed(4)}</td>
                                 <td className="py-2 font-medium text-gray-900 dark:text-gray-100">₴{item.totalCost.toFixed(2)}</td>
                               </tr>
