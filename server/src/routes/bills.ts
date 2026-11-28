@@ -70,7 +70,7 @@ app.post("/", async (c) => {
         isEstimated = true;
       }
 
-      consumption = Math.round((currentReading - previousReading) * 10) / 10;
+      consumption = Math.round((currentReading - previousReading) * 1000) / 1000;
       totalCost = consumption * item.appliedRate;
     }
 
@@ -81,9 +81,9 @@ app.post("/", async (c) => {
       billId,
       utilityId: utility.id,
       inputType: item.inputType,
-      previousReading: Math.round(previousReading * 10) / 10,
-      currentReading: Math.round(currentReading * 10) / 10,
-      consumption: Math.round(consumption * 10) / 10,
+      previousReading: Math.round(previousReading * 1000) / 1000,
+      currentReading: Math.round(currentReading * 1000) / 1000,
+      consumption: Math.round(consumption * 1000) / 1000,
       appliedRate: item.appliedRate,
       totalCost: roundedTotalCost,
       isEstimated,
