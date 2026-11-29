@@ -54,7 +54,12 @@ app.get("/*", serveStatic({ path: "./public/index.html" }));
 
 const PORT = parseInt(process.env.PORT || "3000", 10);
 
-runMigrations();
+// Migrations are normally applied explicitly during deployment
+// (deploy.sh runs "bun run src/db/migrate.ts"). Set AUTO_MIGRATE=true to
+// apply them automatically at startup instead (e.g. for development).
+if (process.env.AUTO_MIGRATE === "true") {
+  runMigrations();
+}
 startCronWorker();
 
 console.log(`Server running on port ${PORT}`);

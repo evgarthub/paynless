@@ -10,6 +10,7 @@
     "build": "cd server && bun run build && cd ../web && bun run build",
     "db:generate": "cd server && bun run db:generate",
     "db:migrate": "cd server && bun run db:migrate",
+    "db:backup": "cd server && bun run db:backup",
     "db:migrate-old": "cd server && bun run db:migrate-old"
   },
   "author": "Yevhen Kifiak",

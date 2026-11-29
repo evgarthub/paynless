@@ -1,8 +1,6 @@
 # Dependencies
 node_modules/
 **/node_modules/
-bun.lock
-**/bun.lock
 
 # Build output
 dist/

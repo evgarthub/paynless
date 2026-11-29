@@ -7,6 +7,7 @@
     "start": "bun run dist/index.js",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "bun run src/db/migrate.ts",
+    "db:backup": "bun run src/db/backup.ts",
     "db:migrate-old": "bun run src/db/migrate-old-data.ts"
   },
   "dependencies": {

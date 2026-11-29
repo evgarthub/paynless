@@ -80,8 +80,8 @@ cd paynless
 cd server && bun install && cd ..
 cd web && bun install && cd ..
 
-# Generate Drizzle migration
-cd server && bun run db:generate && cd ..
+# Generate & apply Drizzle migrations (after any schema change)
+cd server && bun run db:generate && bun run db:migrate && cd ..
 
 # Start both server and web in watch mode
 bun run dev
@@ -114,7 +114,7 @@ The API runs on `http://localhost:3000` and the frontend on `http://localhost:51
 
 ## Deployment
 
-### Docker
+### Docker (manual)
 
 ```bash
 # Build and run
@@ -133,19 +133,100 @@ docker compose down
 |----------|---------|-------------|
 | `PORT` | `3000` | Server port |
 | `DB_PATH` | `./data/paynless.db` | SQLite database file path |
+| `DATA_DIR` | `./data` | Host directory mounted at `/app/data` (used by `docker compose`) |
 | `HA_URL` | — | Home Assistant base URL (e.g. `http://homeassistant.local:8123`) |
 | `HA_TOKEN` | — | Long-lived access token for HA |
 | `HA_NOTIFY_SERVICE` | `mobile_app` | HA notify service name |
 | `CRON_SCHEDULE` | `0 9 1 * *` | Cron expression for monthly reminder (default: 1st of month at 9 AM) |
+| `AUTO_MIGRATE` | `false` | Apply DB migrations at startup (deployment applies them explicitly via `deploy.sh`) |
+| `JWT_SECRET` | — | Secret for signing auth tokens |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | — | Google OAuth credentials |
+| `BASE_URL` | `http://localhost:3000` | Public URL of the server (OAuth redirects) |
+| `FRONTEND_URL` | `http://localhost:5173` | Public URL of the frontend |
 
-### TrueNAS SCALE
+### TrueNAS SCALE (automated deploy)
 
-1. Copy `docker-compose.yml` and `.env.example` to your apps directory
-2. Rename `.env.example` to `.env` and fill in your HA credentials
-3. Adjust the volume mount (`./data:/app/data`) to point to your dataset
-4. Deploy via the TrueNAS UI or `docker compose up -d`
+Deployment is automated with two scripts at the repo root. Both run **on the server**:
 
-The SQLite database persists in the `/app/data` volume, safe on ZFS pools.
+- `./deploy.sh [branch]` — pull, build the Docker image, back up the DB, apply migrations, start, health-check
+- `./rollback.sh [backup-file] [image-tag]` — restore a DB snapshot and start the matching previous image
+
+#### One-time setup
+
+```bash
+# 1. Clone the repo
+git clone https://github.com/evgarthub/paynless.git /mnt/quadro/nextcloud/webserver/paynless
+cd /mnt/quadro/nextcloud/webserver/paynless
+
+# 2. Create .env
+cp .env.example .env
+nano .env   # set DATA_DIR, HA_URL, HA_TOKEN, JWT_SECRET, ...
+
+# 3. Make sure no other stack owns the app (e.g. a TrueNAS "Custom App")
+#    -> remove it in the Apps UI first. The database in DATA_DIR is untouched.
+
+# 4. Deploy
+./deploy.sh
+```
+
+`.env` values for a typical TrueNAS install:
+
+```bash
+DATA_DIR=/mnt/AppData/paynless/data
+HA_URL=https://home.example.com
+HA_TOKEN=your_long_lived_access_token
+HA_NOTIFY_SERVICE=mobile_app_pixel_8
+```
+
+#### Routine deployment
+
+```bash
+cd /mnt/quadro/nextcloud/webserver/paynless
+./deploy.sh            # deploys origin/main
+./deploy.sh some-branch
+```
+
+The deploy flow is: `git sync → docker build → stop → DB snapshot → migrate → start → health check`.
+Every deploy logs to `DATA_DIR/backup/deploy-history.log` and keeps a pre-deploy DB
+snapshot in `DATA_DIR/backup/`. `deploy.sh` discards local changes in the server
+checkout — make changes on your dev machine and push.
+
+#### Rollback
+
+```bash
+./rollback.sh                       # undo the last deploy (snapshot + previous image)
+./rollback.sh <backup-file> <tag>   # restore a specific snapshot with a specific image
+```
+
+Snapshots are taken **before** migrations run, so a rollback restores schema and data
+together with the matching old image. The current state is snapshotted first
+(`*-prerollback.db`), so a rollback can itself be undone.
+
+#### Dockge
+
+The repo directory is a regular docker compose stack (`name: paynless`), so it can be
+added to Dockge for logs, terminal and start/stop:
+
+- Point Dockge's `STACKS_DIR` at `/mnt/quadro/nextcloud/webserver`, or
+- symlink it into your stacks dir: `ln -s /mnt/quadro/nextcloud/webserver/paynless <stacks-dir>/paynless`
+
+Use `./deploy.sh` for updates — Dockge's "Update images" button cannot rebuild a
+locally-built image. Everything else works in the Dockge UI.
+
+#### Database backups & restore
+
+- `deploy.sh` snapshots the DB automatically before each deploy
+- Manual snapshot: `docker compose run --rm --no-deps paynless bun run src/db/backup.ts my-backup.db`
+- Manual restore:
+
+```bash
+docker compose stop paynless
+cp DATA_DIR/backup/<file>.db DATA_DIR/paynless.db
+rm -f DATA_DIR/paynless.db-wal DATA_DIR/paynless.db-shm
+docker compose up -d
+```
+
+The SQLite database persists in `DATA_DIR` (`/mnt/AppData/paynless/data` on TrueNAS), safe on ZFS pools.
 
 ## Database Schema
 
@@ -157,7 +238,7 @@ The SQLite database persists in the `/app/data` volume, safe on ZFS pools.
 
 **bill_items** — Per-utility line items with reading method, consumption, and cost
 
-Migrations are generated via `drizzle-kit generate` and applied with `bun run db:migrate`.
+Migrations are generated via `drizzle-kit generate` and applied with `bun run db:migrate` (or automatically at deploy time by `deploy.sh`).
 
 ## Home Assistant Integration
 

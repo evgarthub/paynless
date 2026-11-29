@@ -1,10 +1,13 @@
+name: paynless
+
 services:
-  app:
+  paynless:
     build: .
+    image: paynless:${IMAGE_TAG:-latest}
     ports:
       - "3000:3000"
     volumes:
-      - ./data:/app/data
+      - ${DATA_DIR:-./data}:/app/data
     environment:
       - PORT=3000
       - HA_URL=${HA_URL:-}
@@ -12,4 +15,13 @@ services:
       - HA_NOTIFY_SERVICE=${HA_NOTIFY_SERVICE:-mobile_app}
       - CRON_SCHEDULE=${CRON_SCHEDULE:-0 9 1 * *}
       - DB_PATH=/app/data/paynless.db
+      # Migrations are applied explicitly by deploy.sh (bun run src/db/migrate.ts).
+      # Set AUTO_MIGRATE=true to apply them automatically at startup instead.
+      - AUTO_MIGRATE=${AUTO_MIGRATE:-false}
+      # Auth (Google Identity)
+      - JWT_SECRET=${JWT_SECRET:-}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+      - BASE_URL=${BASE_URL:-}
+      - FRONTEND_URL=${FRONTEND_URL:-}
     restart: unless-stopped

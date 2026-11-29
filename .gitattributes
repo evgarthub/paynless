@@ -1,0 +1,2 @@
+# Shell scripts must keep LF endings and the exec bit regardless of checkout OS.
+*.sh text eol=lf
