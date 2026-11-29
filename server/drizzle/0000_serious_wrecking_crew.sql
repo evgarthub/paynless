@@ -15,10 +15,12 @@ CREATE TABLE `bill_items` (
 --> statement-breakpoint
 CREATE TABLE `bills` (
 	`id` text PRIMARY KEY NOT NULL,
+	`user_id` text,
 	`billing_period` text NOT NULL,
 	`total_amount` real DEFAULT 0 NOT NULL,
 	`status` text DEFAULT 'UNPAID',
-	`created_at` integer
+	`created_at` integer,
+	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
 CREATE TABLE `tariff_rates` (
@@ -31,11 +33,23 @@ CREATE TABLE `tariff_rates` (
 	FOREIGN KEY (`utility_id`) REFERENCES `utilities`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
+CREATE TABLE `users` (
+	`id` text PRIMARY KEY NOT NULL,
+	`email` text NOT NULL,
+	`name` text,
+	`google_id` text,
+	`created_at` integer
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `users_email_unique` ON `users` (`email`);--> statement-breakpoint
+CREATE UNIQUE INDEX `users_google_id_unique` ON `users` (`google_id`);--> statement-breakpoint
 CREATE TABLE `utilities` (
 	`id` text PRIMARY KEY NOT NULL,
+	`user_id` text,
 	`name` text NOT NULL,
 	`type` text NOT NULL,
 	`unit` text,
 	`ha_entity_id` text,
-	`created_at` integer
+	`created_at` integer,
+	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
 );

@@ -235,7 +235,7 @@ for (const period of billingPeriods) {
     // For FIXED type (maintenance), no consumption calc — just flat rate
     if (TYPE_MAP[typeId]?.type === "FIXED") {
       const rate = findApplicableRate(utilityId, periodDate, allTariffRates);
-      const rateValue = rate?.ratePerUnit ?? 0;
+      const rateValue = rate?.fixedFee ?? 0;
       const lastRecord = records[records.length - 1];
       const cost = rateValue; // flat fee for the period
 
