@@ -124,7 +124,7 @@ app.get("/spending", async (c) => {
         utilityId,
         name: util?.name || "Unknown",
         unit: util?.unit,
-        totalConsumption: Math.round(data.totalConsumption * 10) / 10,
+        totalConsumption: Math.round(data.totalConsumption * 1000) / 1000,
         totalCost: Math.round(data.totalCost * 100) / 100,
       };
     });
@@ -324,7 +324,7 @@ app.get("/year-comparison", async (c) => {
       monthIndex: i,
       years: sortedYears.map((y) => ({
         year: y,
-        consumption: Math.round((yearData?.get(y) || 0) * 10) / 10,
+        consumption: Math.round((yearData?.get(y) || 0) * 1000) / 1000,
       })),
     };
   });

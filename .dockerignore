@@ -1,0 +1,16 @@
+# Dependencies (re-installed inside the image)
+node_modules
+**/node_modules
+
+# Build output (rebuilt inside the image)
+web/dist
+
+# Local data & secrets
+**/data
+*.db
+.env
+
+# Logs & VCS
+*.log
+.git
+.gitignore
