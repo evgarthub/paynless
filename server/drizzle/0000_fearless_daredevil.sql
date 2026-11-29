@@ -1,4 +1,4 @@
-CREATE TABLE `bill_items` (
+CREATE TABLE IF NOT EXISTS `bill_items` (
 	`id` text PRIMARY KEY NOT NULL,
 	`bill_id` text NOT NULL,
 	`utility_id` text NOT NULL,
@@ -13,15 +13,17 @@ CREATE TABLE `bill_items` (
 	FOREIGN KEY (`utility_id`) REFERENCES `utilities`(`id`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint
-CREATE TABLE `bills` (
+CREATE TABLE IF NOT EXISTS `bills` (
 	`id` text PRIMARY KEY NOT NULL,
+	`user_id` text,
 	`billing_period` text NOT NULL,
 	`total_amount` real DEFAULT 0 NOT NULL,
 	`status` text DEFAULT 'UNPAID',
-	`created_at` integer
+	`created_at` integer,
+	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
-CREATE TABLE `tariff_rates` (
+CREATE TABLE IF NOT EXISTS `tariff_rates` (
 	`id` text PRIMARY KEY NOT NULL,
 	`utility_id` text NOT NULL,
 	`rate_per_unit` real DEFAULT 0,
@@ -31,11 +33,23 @@ CREATE TABLE `tariff_rates` (
 	FOREIGN KEY (`utility_id`) REFERENCES `utilities`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
-CREATE TABLE `utilities` (
+CREATE TABLE IF NOT EXISTS `users` (
 	`id` text PRIMARY KEY NOT NULL,
+	`email` text NOT NULL,
+	`name` text,
+	`google_id` text,
+	`created_at` integer
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX IF NOT EXISTS `users_email_unique` ON `users` (`email`);--> statement-breakpoint
+CREATE UNIQUE INDEX IF NOT EXISTS `users_google_id_unique` ON `users` (`google_id`);--> statement-breakpoint
+CREATE TABLE IF NOT EXISTS `utilities` (
+	`id` text PRIMARY KEY NOT NULL,
+	`user_id` text,
 	`name` text NOT NULL,
 	`type` text NOT NULL,
 	`unit` text,
 	`ha_entity_id` text,
-	`created_at` integer
+	`created_at` integer,
+	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
 );

@@ -46,8 +46,7 @@ bun-debug.log*
 # Vite
 web/dist/
 
-# Drizzle
-server/drizzle/meta/
+# Drizzle (meta/ must stay committed — it's the migration journal source of truth)
 
 # Docker
 docker-compose.override.yml
